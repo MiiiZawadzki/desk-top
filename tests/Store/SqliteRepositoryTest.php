@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Store;
+
+use App\Domain\Instance;
+use App\Domain\Layout;
+use App\Domain\WidgetConfig;
+use App\Store\SqliteRepository;
+use PHPUnit\Framework\TestCase;
+use Tests\Support\InMemoryDatabase;
+
+final class SqliteRepositoryTest extends TestCase
+{
+    private function make(): SqliteRepository
+    {
+        return new SqliteRepository(InMemoryDatabase::migrated());
+    }
+
+    private static function instance(string $type = 'clock', string $title = 'Widget'): Instance
+    {
+        return new Instance(
+            id: null,
+            type: $type,
+            title: $title,
+            enabled: true,
+            layout: Layout::clamped(1, 1, 3, 2),
+            config: WidgetConfig::fromArray(['tz' => 'UTC']),
+        );
+    }
+
+    public function test_new_repository_has_empty_board(): void
+    {
+        self::assertSame([], $this->make()->all());
+    }
+
+    public function test_add_assigns_id_and_persists_fields(): void
+    {
+        $repo = $this->make();
+        $saved = $repo->add(self::instance(title: 'My Clock'));
+
+        self::assertNotNull($saved->id);
+        $found = $repo->find($saved->id);
+        self::assertSame('My Clock', $found?->title);
+        self::assertSame('clock', $found?->type);
+        self::assertTrue($found?->enabled);
+        self::assertSame(['tz' => 'UTC'], $found?->config->toArray());
+    }
+
+    public function test_add_stacks_new_widgets_below_existing_ones(): void
+    {
+        $repo = $this->make();
+        $first = $repo->add(self::instance());
+        $repo->saveLayout([$first->id => new Layout(1, 1, 3, 2)]);
+
+        $second = $repo->add(self::instance());
+
+        // Placed at MAX(y + h) of existing rows => 1 + 2 = 3.
+        self::assertSame(3, $repo->find($second->id)?->layout->y);
+    }
+
+    public function test_update_persists_title_enabled_and_config(): void
+    {
+        $repo = $this->make();
+        $saved = $repo->add(self::instance(title: 'Before'));
+
+        $repo->update(
+            $saved->withTitle('After')
+                  ->withEnabled(false)
+                  ->withConfig(WidgetConfig::fromArray(['tz' => 'CET']))
+        );
+
+        $found = $repo->find($saved->id);
+        self::assertSame('After', $found?->title);
+        self::assertFalse($found?->enabled);
+        self::assertSame(['tz' => 'CET'], $found?->config->toArray());
+    }
+
+    public function test_save_layout_persists_grid_placement(): void
+    {
+        $repo = $this->make();
+        $saved = $repo->add(self::instance());
+
+        $repo->saveLayout([$saved->id => new Layout(2, 5, 4, 3)]);
+
+        $found = $repo->find($saved->id);
+        self::assertSame(2, $found?->layout->x);
+        self::assertSame(5, $found?->layout->y);
+        self::assertSame(4, $found?->layout->w);
+        self::assertSame(3, $found?->layout->h);
+    }
+
+    public function test_delete_removes_and_reports_success(): void
+    {
+        $repo = $this->make();
+        $saved = $repo->add(self::instance());
+
+        self::assertTrue($repo->delete($saved->id));
+        self::assertNull($repo->find($saved->id));
+    }
+
+    public function test_delete_missing_returns_false(): void
+    {
+        self::assertFalse($this->make()->delete('9999'));
+    }
+
+    public function test_find_missing_returns_null(): void
+    {
+        self::assertNull($this->make()->find('9999'));
+    }
+
+    public function test_all_returns_instances_ordered_by_id(): void
+    {
+        $repo = $this->make();
+        $repo->add(self::instance(title: 'A'));
+        $repo->add(self::instance(title: 'B'));
+
+        $titles = array_map(static fn (Instance $i) => $i->title, $repo->all());
+        self::assertSame(['A', 'B'], $titles);
+    }
+}
