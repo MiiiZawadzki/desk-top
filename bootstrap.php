@@ -18,6 +18,9 @@ use App\InstanceService;
 use App\Log\FileLogger;
 use App\Renderer;
 use App\Seeder;
+use App\Store\Db\ConnectionFactory;
+use App\Store\Migration\Migrations;
+use App\Store\Migration\Migrator;
 use App\Store\SqliteRepository;
 use App\Store\SqliteUserRepository;
 use App\Widget\WidgetRegistry;
@@ -54,11 +57,15 @@ if (empty($_SESSION['csrf'])) {
 $registry = new WidgetRegistry();
 $registry->discover(__DIR__ . '/widgets');
 
-$dbFile = $dataDir . '/dashboard.sqlite';
-$repo = new SqliteRepository($dbFile);
+$dbConnection = ConnectionFactory::fromEnv($dataDir);
+
+// Bring the schema up to date on boot so a fresh clone works with no setup step
+(new Migrator($dbConnection, Migrations::all()))->migrate();
+
+$repo = new SqliteRepository($dbConnection);
 (new Seeder($repo, $registry))->seedIfEmpty();
 
-$users = new SqliteUserRepository($dbFile);
+$users = new SqliteUserRepository($dbConnection);
 $auth = new AuthService($users);
 
 if ($users->count() === 0) {

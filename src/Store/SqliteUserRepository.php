@@ -5,25 +5,12 @@ declare(strict_types=1);
 namespace App\Store;
 
 use App\Domain\User;
+use App\Store\Db\Connection;
 
 final class SqliteUserRepository implements UserRepository
 {
-    private \PDO $db;
-
-    public function __construct(string $file)
+    public function __construct(private readonly Connection $db)
     {
-        $this->db = new \PDO('sqlite:' . $file);
-        $this->db->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
-        $this->db->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
-        $this->db->exec('PRAGMA journal_mode = WAL');
-        $this->db->exec(
-            'CREATE TABLE IF NOT EXISTS users (
-                id            INTEGER PRIMARY KEY AUTOINCREMENT,
-                email         TEXT    NOT NULL UNIQUE,
-                password_hash TEXT    NOT NULL,
-                created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
-            )'
-        );
     }
 
     public function findByEmail(string $email): ?User

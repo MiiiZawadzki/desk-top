@@ -7,30 +7,12 @@ namespace App\Store;
 use App\Domain\Instance;
 use App\Domain\Layout;
 use App\Domain\WidgetConfig;
+use App\Store\Db\Connection;
 
 final class SqliteRepository implements InstanceRepository
 {
-    private \PDO $db;
-
-    public function __construct(string $file)
+    public function __construct(private readonly Connection $db)
     {
-        $this->db = new \PDO('sqlite:' . $file);
-        $this->db->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
-        $this->db->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
-        $this->db->exec('PRAGMA journal_mode = WAL');
-        $this->db->exec(
-            'CREATE TABLE IF NOT EXISTS instances (
-                id      INTEGER PRIMARY KEY AUTOINCREMENT,
-                type    TEXT    NOT NULL,
-                title   TEXT    NOT NULL DEFAULT "",
-                enabled INTEGER NOT NULL DEFAULT 1,
-                x INTEGER NOT NULL DEFAULT 1,
-                y INTEGER NOT NULL DEFAULT 1,
-                w INTEGER NOT NULL DEFAULT 3,
-                h INTEGER NOT NULL DEFAULT 2,
-                config  TEXT    NOT NULL DEFAULT "{}"
-            )'
-        );
     }
 
     /** @return Instance[] */
