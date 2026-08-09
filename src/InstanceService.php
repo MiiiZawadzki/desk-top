@@ -69,6 +69,9 @@ final class InstanceService
         }
 
         $saved = $this->repo->update($inst);
+        if ($saved === null) {
+            throw new NotFoundException();
+        }
         $this->logger->info('instance.update', ['id' => $id]);
         return $saved;
     }

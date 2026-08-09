@@ -17,8 +17,8 @@ interface InstanceRepository
     /** Persist a new instance (assigns an id and a first-free-row placement). */
     public function add(Instance $instance): Instance;
 
-    /** Persist title/enabled/config of an existing instance; returns the saved row. */
-    public function update(Instance $instance): Instance;
+    /** Persist title/enabled/config of an existing instance; null if it isn't the user's. */
+    public function update(Instance $instance): ?Instance;
 
     public function delete(string $id): bool;
 

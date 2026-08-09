@@ -6,16 +6,33 @@ namespace Tests\Store;
 
 use App\Domain\Instance;
 use App\Domain\Layout;
+use App\Domain\User;
 use App\Domain\WidgetConfig;
+use App\Store\Db\Connection;
 use App\Store\SqliteRepository;
+use App\Store\SqliteUserRepository;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\InMemoryDatabase;
 
 final class SqliteRepositoryTest extends TestCase
 {
-    private function make(): SqliteRepository
+    private Connection $db;
+
+    protected function setUp(): void
     {
-        return new SqliteRepository(InMemoryDatabase::migrated());
+        $this->db = InMemoryDatabase::migrated();
+    }
+
+    /** A repository scoped to a freshly-created user. */
+    private function make(string $email = 'owner@example.com'): SqliteRepository
+    {
+        return new SqliteRepository($this->db, $this->createUser($email));
+    }
+
+    private function createUser(string $email): int
+    {
+        $user = (new SqliteUserRepository($this->db))->add(new User(null, $email, 'hash'));
+        return (int)$user->id;
     }
 
     private static function instance(string $type = 'clock', string $title = 'Widget'): Instance
@@ -65,16 +82,35 @@ final class SqliteRepositoryTest extends TestCase
         $repo = $this->make();
         $saved = $repo->add(self::instance(title: 'Before'));
 
-        $repo->update(
+        $returned = $repo->update(
             $saved->withTitle('After')
                   ->withEnabled(false)
                   ->withConfig(WidgetConfig::fromArray(['tz' => 'CET']))
         );
 
+        // update() returns the freshly-saved row.
+        self::assertSame('After', $returned?->title);
+        self::assertFalse($returned?->enabled);
+
         $found = $repo->find($saved->id);
         self::assertSame('After', $found?->title);
         self::assertFalse($found?->enabled);
         self::assertSame(['tz' => 'CET'], $found?->config->toArray());
+    }
+
+    public function test_update_of_missing_instance_returns_null(): void
+    {
+        $repo = $this->make();
+        $ghost = new Instance(
+            id: '9999',
+            type: 'clock',
+            title: 'Ghost',
+            enabled: true,
+            layout: Layout::clamped(1, 1, 3, 2),
+            config: WidgetConfig::fromArray([]),
+        );
+
+        self::assertNull($repo->update($ghost));
     }
 
     public function test_save_layout_persists_grid_placement(): void
@@ -118,5 +154,29 @@ final class SqliteRepositoryTest extends TestCase
 
         $titles = array_map(static fn (Instance $i) => $i->title, $repo->all());
         self::assertSame(['A', 'B'], $titles);
+    }
+
+    public function test_instances_are_isolated_between_users(): void
+    {
+        $alice = new SqliteRepository($this->db, $this->createUser('alice@example.com'));
+        $bob   = new SqliteRepository($this->db, $this->createUser('bob@example.com'));
+
+        $aliceWidget = $alice->add(self::instance(title: 'Alice board'));
+        $bob->add(self::instance(title: 'Bob board'));
+
+        // Each user sees only their own board.
+        self::assertSame(['Alice board'], array_map(static fn (Instance $i) => $i->title, $alice->all()));
+        self::assertSame(['Bob board'], array_map(static fn (Instance $i) => $i->title, $bob->all()));
+
+        // Bob cannot read, update, delete, or relayout Alice's widget by id.
+        self::assertNull($bob->find($aliceWidget->id));
+        self::assertNull($bob->update($aliceWidget->withTitle('Hacked')));
+        self::assertFalse($bob->delete($aliceWidget->id));
+        $bob->saveLayout([$aliceWidget->id => new Layout(9, 9, 1, 1)]);
+
+        // Alice's widget is untouched and still hers.
+        $reloaded = $alice->find($aliceWidget->id);
+        self::assertSame('Alice board', $reloaded?->title);
+        self::assertSame(1, $reloaded?->layout->x);
     }
 }

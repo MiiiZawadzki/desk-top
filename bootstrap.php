@@ -62,9 +62,6 @@ $dbConnection = ConnectionFactory::fromEnv($dataDir);
 // Bring the schema up to date on boot so a fresh clone works with no setup step
 (new Migrator($dbConnection, Migrations::all()))->migrate();
 
-$repo = new SqliteRepository($dbConnection);
-(new Seeder($repo, $registry))->seedIfEmpty();
-
 $users = new SqliteUserRepository($dbConnection);
 $auth = new AuthService($users);
 
@@ -76,6 +73,15 @@ if ($users->count() === 0) {
         $users->add(new User(null, $adminEmail, $auth->hash($adminPassword)));
         $logger->info('Seeded initial admin user', ['email' => $adminEmail]);
     }
+}
+
+// The instance repository is scoped to the logged-in user (null when anonymous)
+$userId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+$repo = new SqliteRepository($dbConnection, $userId);
+
+// Give each user a starter board on their first visit.
+if ($userId !== null) {
+    (new Seeder($repo, $registry))->seedIfEmpty();
 }
 
 $renderer = new Renderer($registry);
