@@ -3,6 +3,11 @@ name: Build & GitOps Bump
 on:
   push:
     branches: [main]
+    # Text-only changes don't need a new image.
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +21,11 @@ env:
   GITOPS_REPO: git@github.com:MiiiZawadzki/desk-top-GitOps.git
 
 jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
