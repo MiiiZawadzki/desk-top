@@ -23,6 +23,9 @@ final readonly class AuthService
         $user = $this->users->findByEmail($email);
 
         if ($user === null) {
+            // Do the same amount of work as for a real user, so the response
+            // time doesn't reveal which emails exist.
+            $this->hash('unused');
             return null;
         }
 
