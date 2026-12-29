@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Widgets\TodoList;
 
+use App\Exception\HttpError;
 use App\Exception\ValidationException;
 use App\Widget\ActionWidgetInterface;
 use App\Widget\WidgetContext;
@@ -67,6 +68,11 @@ final class TodoList implements ActionWidgetInterface
 
     public function handleAction(WidgetContext $ctx): array
     {
+        // GET requests skip the CSRF check, so they may only read.
+        if ($ctx->action !== 'list' && $ctx->method !== 'POST') {
+            throw new HttpError('method not allowed', 405);
+        }
+
         $store = new TodoStore($ctx->dataDir . '/todolist.sqlite');
         $instanceId = (int)$ctx->instance->id;
 
