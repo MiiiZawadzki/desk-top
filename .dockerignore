@@ -5,5 +5,13 @@
 data/*
 !data/.gitkeep
 deploy
+vendor
+tests
+phpunit.xml
+.phpunit.cache
+composer.json
+composer.lock
+*.md
+.gitignore
 Dockerfile
 .dockerignore

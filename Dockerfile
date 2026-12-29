@@ -2,6 +2,9 @@ FROM dunglas/frankenphp:1-php8.3
 
 RUN install-php-extensions pdo_sqlite
 
+# Production settings: errors go to the log, never to the visitor.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
 COPY Caddyfile /etc/frankenphp/Caddyfile
 
 WORKDIR /app
