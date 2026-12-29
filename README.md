@@ -11,15 +11,17 @@ in one folder — discovered at boot. Adding one means dropping a folder into
 
 ## Requirements
 
-- PHP **8.3+** (with the `pdo_sqlite` extension, bundled by default)
+- PHP **8.3+** with the `pdo_sqlite` extension. Some Linux distributions package
+  it separately: `sudo dnf install php-pdo` on Fedora, `sudo apt install
+  php-sqlite3` on Debian and Ubuntu
 - [Composer](https://getcomposer.org/) — only for the migrate script and the
   test suite; the app itself has no runtime dependencies
 
 ## Setup
 
 ```bash
-composer install          # install dev tooling (PHPUnit)
-php -S localhost:8000      # serve the app
+composer install                    # install dev tooling (PHPUnit)
+php -S localhost:8000 index.php     # serve the app
 ```
 
 Then open <http://localhost:8000>. The database schema is created automatically
@@ -32,7 +34,7 @@ variables on first boot and the account is created automatically:
 
 ```bash
 ADMIN_EMAIL='you@example.com' ADMIN_PASSWORD='choose-a-strong-one' \
-  php -S localhost:8000
+  php -S localhost:8000 index.php
 ```
 
 Once at least one user exists, these variables are ignored.
