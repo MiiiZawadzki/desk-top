@@ -6,7 +6,7 @@ require __DIR__ . '/autoload.php';
 
 use App\Auth\AuthService;
 use App\ErrorHandler;
-use App\Domain\User;
+use App\Exception\HttpError;
 use App\Http\Controller\AuthController;
 use App\Http\Controller\DashboardController;
 use App\Http\Controller\InstanceController;
@@ -17,12 +17,12 @@ use App\Http\Router;
 use App\InstanceService;
 use App\Log\FileLogger;
 use App\Renderer;
-use App\Seeder;
 use App\Store\Db\ConnectionFactory;
 use App\Store\Migration\Migrations;
 use App\Store\Migration\Migrator;
 use App\Store\SqliteRepository;
 use App\Store\SqliteUserRepository;
+use App\UserService;
 use App\Widget\WidgetRegistry;
 
 // Ensure the writable data dir exists (a fresh clone tracks only data/.gitkeep,
@@ -70,19 +70,22 @@ if ($users->count() === 0) {
     $adminPassword = (string)($_SERVER['ADMIN_PASSWORD'] ?? getenv('ADMIN_PASSWORD') ?: '');
 
     if ($adminEmail !== '' && $adminPassword !== '') {
-        $users->add(new User(null, $adminEmail, $auth->hash($adminPassword)));
-        $logger->info('Seeded initial admin user', ['email' => $adminEmail]);
+        try {
+            (new UserService($dbConnection, $users, $auth, $registry))->create($adminEmail, $adminPassword);
+            $logger->info('Seeded initial admin user');
+        } catch (HttpError $e) {
+            $logger->error('Could not create the initial admin user', ['reason' => $e->getMessage()]);
+        }
     }
 }
 
 // The instance repository is scoped to the logged-in user (null when anonymous)
-$userId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
-$repo = new SqliteRepository($dbConnection, $userId);
-
-// Give each user a starter board on their first visit.
-if ($userId !== null) {
-    (new Seeder($repo, $registry))->seedIfEmpty();
+$user = $auth->fromSession($_SESSION);
+if ($user === null) {
+    unset($_SESSION['user_id'], $_SESSION['user_stamp']);
 }
+$userId = $user !== null ? (int)$user->id : null;
+$repo = new SqliteRepository($dbConnection, $userId);
 
 $renderer = new Renderer($registry);
 $service = new InstanceService($repo, $registry, $logger);

@@ -44,6 +44,7 @@ final readonly class AuthController
 
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user->id;
+            $_SESSION['user_stamp'] = AuthService::sessionStamp($user);
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
         } catch (Throwable) {
             $this->destroySession();

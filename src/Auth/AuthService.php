@@ -33,6 +33,30 @@ final readonly class AuthService
     }
 
     /**
+     * A value kept in the session. It changes with the password, which signs out
+     * sessions opened before the change.
+     */
+    public static function sessionStamp(User $user): string
+    {
+        return hash('sha256', $user->passwordHash);
+    }
+
+    /**
+     * Finds the signed-in user, or null when the session is no longer valid.
+     *
+     * @param  array<string, mixed>  $session
+     */
+    public function fromSession(array $session): ?User
+    {
+        $user = isset($session['user_id']) ? $this->users->find((string)$session['user_id']) : null;
+        if ($user === null || !hash_equals(self::sessionStamp($user), (string)($session['user_stamp'] ?? ''))) {
+            return null;
+        }
+
+        return $user;
+    }
+
+    /**
      * @param  string  $password
      * @return string
      */

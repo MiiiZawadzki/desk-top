@@ -37,7 +37,18 @@ ADMIN_EMAIL='you@example.com' ADMIN_PASSWORD='choose-a-strong-one' \
   php -S localhost:8000 index.php
 ```
 
-Once at least one user exists, these variables are ignored.
+Once at least one user exists, these variables are ignored. The password needs
+at least 8 characters.
+
+### Adding users and changing passwords
+
+```bash
+php bin/user.php add someone@example.com
+php bin/user.php password someone@example.com
+```
+
+Both ask for the password. Every user has their own board. Changing a password
+signs the user out everywhere.
 
 ## Configuration
 
