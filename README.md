@@ -22,28 +22,32 @@ and set each one up the way you like.
 
 ## Run with Docker
 
-```bash
-docker run -d --name desk-top -p 8080:80 -v desk-top-data:/app/data \
-  ghcr.io/miiizawadzki/desk-top:latest
+Download [`compose.yaml`](compose.yaml) into an empty folder, or clone this repo.
+Then run there:
 
-docker exec -it desk-top php bin/user.php add you@example.com
+```bash
+docker compose up -d
+docker compose exec desk-top php bin/user.php add you@example.com
 ```
 
 The second command asks for a password. Then open <http://localhost:8080> and
 sign in.
 
-Everything the app saves is in the `desk-top-data` volume, so you can replace the
-container without losing it:
+To update:
 
 ```bash
-docker pull ghcr.io/miiizawadzki/desk-top:latest
-docker stop desk-top
-mkdir desk-top-backup                             # a copy, just in case
-docker cp desk-top:/app/data/. desk-top-backup
-docker rm desk-top
+docker compose pull
+docker compose up -d
 ```
 
-Then run the first command again. The database updates itself on start.
+Your boards and users are in a Docker volume, so updates keep them. To make a
+backup, stop the app and save its data to a file:
+
+```bash
+docker compose stop
+docker compose run --rm -T desk-top tar -cz -C /app data > desk-top-backup.tar.gz
+docker compose start
+```
 
 The image is built for `linux/amd64`. On the internet, put the app behind a proxy
 that adds HTTPS, such as Caddy or Traefik.

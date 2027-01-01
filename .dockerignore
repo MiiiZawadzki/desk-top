@@ -16,4 +16,5 @@ composer.lock
 *.md
 .gitignore
 Dockerfile
+compose.yaml
 .dockerignore
