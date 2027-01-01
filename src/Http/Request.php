@@ -6,7 +6,7 @@ namespace App\Http;
 
 final class Request
 {
-    private function __construct(
+    public function __construct(
         public readonly string $method,
         public readonly string $path,
         private readonly array $query,
