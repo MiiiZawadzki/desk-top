@@ -8,6 +8,7 @@ deploy
 vendor
 tests
 examples
+docs
 phpunit.xml
 .phpunit.cache
 composer.json
