@@ -54,9 +54,9 @@ that adds HTTPS, such as Caddy or Traefik.
 
 ## Run without Docker
 
-You need PHP **8.3+** with the `pdo_sqlite` extension. Some Linux distributions
-package it separately: `sudo dnf install php-pdo` on Fedora, `sudo apt install
-php-sqlite3` on Debian and Ubuntu.
+You need PHP **8.3+** with the `mbstring` and `pdo_sqlite` extensions. Some Linux
+distributions package them separately: `sudo dnf install php-mbstring php-pdo` on
+Fedora, `sudo apt install php-mbstring php-sqlite3` on Debian and Ubuntu.
 
 ```bash
 git clone https://github.com/MiiiZawadzki/desk-top.git

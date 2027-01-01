@@ -1,6 +1,6 @@
-FROM dunglas/frankenphp:1-php8.3
+FROM dunglas/frankenphp:1-php8.6
 
-RUN install-php-extensions pdo_sqlite
+RUN install-php-extensions mbstring pdo_sqlite
 
 # Production settings: errors go to the log, never to the visitor.
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"

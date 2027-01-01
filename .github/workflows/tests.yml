@@ -11,6 +11,10 @@ permissions:
 jobs:
   phpunit:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The oldest supported version and the one in the Docker image.
+        php: ['8.3', '8.6']
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -18,8 +22,8 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: pdo_sqlite
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite
           coverage: none
 
       - name: Install dependencies
