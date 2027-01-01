@@ -101,6 +101,11 @@ final class TodoStore
         return $this->snapshot($instanceId);
     }
 
+    public function removeAll(int $instanceId): void
+    {
+        $this->db->prepare('DELETE FROM todo_items WHERE instance_id = ?')->execute([$instanceId]);
+    }
+
     private function requireItem(int $instanceId, int $id): array
     {
         $stmt = $this->db->prepare('SELECT * FROM todo_items WHERE id = ? AND instance_id = ?');

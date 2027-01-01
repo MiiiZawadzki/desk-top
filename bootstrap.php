@@ -88,13 +88,13 @@ $userId = $user !== null ? (int)$user->id : null;
 $repo = new SqliteRepository($dbConnection, $userId);
 
 $renderer = new Renderer($registry);
-$service = new InstanceService($repo, $registry, $logger);
+$service = new InstanceService($repo, $registry, $logger, $dataDir);
 
 $csrf = $_SESSION['csrf'];
 
 return new Router(
     new DashboardController($repo, $csrf),
-    new WidgetController($repo, $registry, $renderer),
+    new WidgetController($repo, $registry, $renderer, $logger),
     new WidgetActionController($repo, $registry, $dataDir),
     new InstanceController($repo, $service),
     new LayoutController($service),

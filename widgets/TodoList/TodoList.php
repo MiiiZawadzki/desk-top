@@ -7,9 +7,10 @@ namespace App\Widgets\TodoList;
 use App\Exception\HttpError;
 use App\Exception\ValidationException;
 use App\Widget\ActionWidgetInterface;
+use App\Widget\CleanupWidgetInterface;
 use App\Widget\WidgetContext;
 
-final class TodoList implements ActionWidgetInterface
+final class TodoList implements ActionWidgetInterface, CleanupWidgetInterface
 {
     private const int TEXT_MAX = 500;
 
@@ -73,7 +74,7 @@ final class TodoList implements ActionWidgetInterface
             throw new HttpError('method not allowed', 405);
         }
 
-        $store = new TodoStore($ctx->dataDir . '/todolist.sqlite');
+        $store = self::store($ctx->dataDir);
         $instanceId = (int)$ctx->instance->id;
 
         return match ($ctx->action) {
@@ -87,9 +88,20 @@ final class TodoList implements ActionWidgetInterface
         };
     }
 
+    public function cleanup(string $instanceId, string $dataDir): void
+    {
+        self::store($dataDir)->removeAll((int)$instanceId);
+    }
+
+    private static function store(string $dataDir): TodoStore
+    {
+        return new TodoStore($dataDir . '/todolist.sqlite');
+    }
+
     private static function text(WidgetContext $ctx): string
     {
-        $text = trim((string)($ctx->body['text'] ?? ''));
+        $text = $ctx->body['text'] ?? '';
+        $text = is_string($text) ? trim($text) : '';
         if ($text === '') {
             throw new ValidationException('text required');
         }
@@ -98,7 +110,8 @@ final class TodoList implements ActionWidgetInterface
 
     private static function itemId(WidgetContext $ctx): int
     {
-        $id = (int)($ctx->body['id'] ?? 0);
+        $id = $ctx->body['id'] ?? 0;
+        $id = is_numeric($id) ? (int)$id : 0;
         if ($id <= 0) {
             throw new ValidationException('id required');
         }

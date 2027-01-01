@@ -11,6 +11,7 @@ use App\Exception\NotFoundException;
 use App\Exception\ValidationException;
 use App\Log\Logger;
 use App\Store\InstanceRepository;
+use App\Widget\CleanupWidgetInterface;
 use App\Widget\WidgetRegistry;
 
 final class InstanceService
@@ -22,13 +23,14 @@ final class InstanceService
         private readonly InstanceRepository $repo,
         private readonly WidgetRegistry     $registry,
         private readonly Logger             $logger,
+        private readonly string             $dataDir,
     ) {
     }
 
     public function create(array $body): Instance
     {
-        $type = (string)($body['type'] ?? '');
-        if (!$this->registry->has($type)) {
+        $type = $body['type'] ?? '';
+        if (!is_string($type) || !$this->registry->has($type)) {
             throw new ValidationException('unknown type');
         }
 
@@ -78,9 +80,11 @@ final class InstanceService
 
     public function delete(string $id): void
     {
-        if (!$this->repo->delete($id)) {
+        $inst = $this->repo->find($id);
+        if (!$inst || !$this->repo->delete($id)) {
             throw new NotFoundException();
         }
+        $this->cleanup($inst);
         $this->logger->info('instance.delete', ['id' => $id]);
     }
 
@@ -89,7 +93,7 @@ final class InstanceService
         $byId = [];
 
         foreach ($body as $p) {
-            if (!is_array($p) || !isset($p['id'])) {
+            if (!is_array($p) || !is_scalar($p['id'] ?? null)) {
                 continue;
             }
             $byId[(string)$p['id']] = Layout::clamped(
@@ -102,6 +106,25 @@ final class InstanceService
 
         $this->repo->saveLayout($byId);
         $this->logger->info('instance.layout', ['count' => count($byId)]);
+    }
+
+    /** The widget is already gone for the user, so a failed cleanup is only logged. */
+    private function cleanup(Instance $inst): void
+    {
+        if (!$this->registry->has($inst->type)) {
+            return;
+        }
+
+        $widget = $this->registry->create($inst->type);
+        if (!$widget instanceof CleanupWidgetInterface) {
+            return;
+        }
+
+        try {
+            $widget->cleanup((string)$inst->id, $this->dataDir);
+        } catch (\Throwable $e) {
+            $this->logger->error('instance.cleanup', ['id' => $inst->id, 'message' => $e->getMessage()]);
+        }
     }
 
     private function sanitizeConfig(string $type, array $raw): array
@@ -126,6 +149,9 @@ final class InstanceService
                 continue;
             }
 
+            if (!is_scalar($val)) {
+                throw new ValidationException("invalid value for {$key}");
+            }
             $clean[$key] = mb_substr((string)$val, 0, self::TEXT_MAX);
         }
 
@@ -134,6 +160,9 @@ final class InstanceService
 
     private function sanitizeTitle(mixed $title): string
     {
+        if (!is_scalar($title)) {
+            throw new ValidationException('invalid title');
+        }
         return mb_substr(trim((string)$title), 0, self::TITLE_MAX);
     }
 }

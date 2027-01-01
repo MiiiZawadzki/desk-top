@@ -33,8 +33,12 @@ final readonly class AuthController
     public function login(Request $request): Response
     {
         $body = $request->jsonBody();
-        $email = trim((string)($body['email'] ?? ''));
-        $password = (string)($body['password'] ?? '');
+        $email = $body['email'] ?? '';
+        $password = $body['password'] ?? '';
+        if (!is_string($email) || !is_string($password)) {
+            return Response::json(['error' => 'invalid request'], 422);
+        }
+        $email = trim($email);
 
         try {
             $user = $this->auth->attempt($email, $password);

@@ -33,7 +33,8 @@ final class Request
 
     public function query(string $key, string $default = ''): string
     {
-        return isset($this->query[$key]) ? (string)$this->query[$key] : $default;
+        $value = $this->query[$key] ?? $default;
+        return is_string($value) ? $value : $default; // ?key[]=x arrives as an array
     }
 
     public function queryAll(): array
