@@ -8,13 +8,6 @@ namespace App\Store\Db;
 interface Dialect
 {
     /**
-     * Driver name as reported by PDO, e.g. 'sqlite', 'pgsql'.
-     *
-     * @return string
-     */
-    public function name(): string;
-
-    /**
      * Column definition for an auto-incrementing integer primary key.
      *
      * @return string

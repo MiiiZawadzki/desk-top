@@ -55,16 +55,6 @@ final class Connection
     }
 
     /**
-     * Raw handle, for code that still needs PDO directly.
-     *
-     * @return PDO
-     */
-    public function pdo(): PDO
-    {
-        return $this->pdo;
-    }
-
-    /**
      * @param  string  $sql
      * @return PDOStatement
      */
@@ -97,30 +87,6 @@ final class Connection
     public function lastInsertId(): string
     {
         return (string)$this->pdo->lastInsertId();
-    }
-
-    /**
-     * @return void
-     */
-    public function beginTransaction(): void
-    {
-        $this->pdo->beginTransaction();
-    }
-
-    /**
-     * @return void
-     */
-    public function commit(): void
-    {
-        $this->pdo->commit();
-    }
-
-    /**
-     * @return void
-     */
-    public function rollBack(): void
-    {
-        $this->pdo->rollBack();
     }
 
     /**

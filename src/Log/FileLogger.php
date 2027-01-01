@@ -15,11 +15,6 @@ final readonly class FileLogger implements Logger
         $this->write('ERROR', $message, $context);
     }
 
-    public function warning(string $message, array $context = []): void
-    {
-        $this->write('WARNING', $message, $context);
-    }
-
     public function info(string $message, array $context = []): void
     {
         $this->write('INFO', $message, $context);

@@ -187,14 +187,7 @@ final class Weather implements DataWidgetInterface
         $htime = $hourly['time'] ?? [];
         $hprob = $hourly['precipitation_probability'] ?? [];
         $hprec = $hourly['precipitation'] ?? [];
-        $nowIdx = 0;
         $nowTime = $cur['time'] ?? ($htime[0] ?? null);
-        if ($nowTime !== null) {
-            $idx = array_search($nowTime, $htime, true);
-            if ($idx !== false) {
-                $nowIdx = (int)$idx;
-            }
-        }
         $hours = [];
         $count = count($htime);
         for ($i = 0; $i < $count; $i++) {
@@ -219,14 +212,12 @@ final class Weather implements DataWidgetInterface
                 'humidity' => self::num($cur['relative_humidity_2m'] ?? null),
                 'wind' => self::num($cur['wind_speed_10m'] ?? null),
                 'precip' => self::mm($cur['precipitation'] ?? null),
-                'precipProb' => self::num($hprob[$nowIdx] ?? null),
                 'code' => (int)($cur['weather_code'] ?? 0),
                 'isDay' => (int)($cur['is_day'] ?? 1) === 1,
             ],
             'now' => $nowTime !== null ? (string)$nowTime : null,
             'hourly' => $hours,
             'daily' => $days,
-            'updated' => (int)round(microtime(true) * 1000),
         ];
     }
 
