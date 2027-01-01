@@ -18,12 +18,9 @@ final readonly class Seeder
     ) {
     }
 
-    public function seedIfEmpty(): void
+    /** Adds the starter board. Call it once, when the user is created. */
+    public function seed(): void
     {
-        if ($this->repo->all() !== []) {
-            return;
-        }
-
         $catalog = $this->registry->catalog();
         if ($catalog === []) {
             return;

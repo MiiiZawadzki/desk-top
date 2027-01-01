@@ -22,12 +22,26 @@ final class SqliteUserRepository implements UserRepository
         return $row === false ? null : self::toUser($row);
     }
 
+    public function find(string $id): ?User
+    {
+        $stmt = $this->db->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt->execute([(int)$id]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : self::toUser($row);
+    }
+
     public function add(User $user): User
     {
         $stmt = $this->db->prepare('INSERT INTO users (email, password_hash) VALUES (?, ?)');
         $stmt->execute([$user->email, $user->passwordHash]);
 
         return new User((string)$this->db->lastInsertId(), $user->email, $user->passwordHash);
+    }
+
+    public function updatePassword(string $id, string $passwordHash): void
+    {
+        $this->db->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$passwordHash, (int)$id]);
     }
 
     public function count(): int

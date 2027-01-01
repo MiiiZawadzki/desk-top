@@ -30,12 +30,6 @@ final class WidgetRegistry
         return $this->types[$type];
     }
 
-    /** @return array<string, array> */
-    public function all(): array
-    {
-        return $this->types;
-    }
-
     /** @return array<int, array{type:string,label:string,size:array,configSchema:array}> */
     public function catalog(): array
     {

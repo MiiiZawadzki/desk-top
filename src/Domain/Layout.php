@@ -21,17 +21,6 @@ final class Layout implements \JsonSerializable
         return new self($x, max(1, $y), $w, max(1, $h));
     }
 
-    /** @param array<string,mixed> $a */
-    public static function fromArray(array $a): self
-    {
-        return self::clamped(
-            (int) ($a['x'] ?? 1),
-            (int) ($a['y'] ?? 1),
-            (int) ($a['w'] ?? 3),
-            (int) ($a['h'] ?? 2),
-        );
-    }
-
     /** @return array{x:int,y:int,w:int,h:int} */
     public function jsonSerialize(): array
     {

@@ -6,6 +6,14 @@ namespace App\Http;
 
 final class Response
 {
+    /** Sent with every response. */
+    private const array SECURITY_HEADERS = [
+        'X-Content-Type-Options' => 'nosniff',
+        'Referrer-Policy' => 'same-origin',
+        // No other site may show the app in a frame.
+        'Content-Security-Policy' => "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+    ];
+
     private function __construct(
         public readonly int $status,
         public readonly string $body,
@@ -44,7 +52,7 @@ final class Response
     public function send(): void
     {
         http_response_code($this->status);
-        foreach ($this->headers as $name => $value) {
+        foreach (self::SECURITY_HEADERS + $this->headers as $name => $value) {
             header($name . ': ' . $value);
         }
         echo $this->body;

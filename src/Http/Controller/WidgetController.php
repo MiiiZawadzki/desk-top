@@ -8,6 +8,7 @@ use App\Domain\Instance;
 use App\Exception\NotFoundException;
 use App\Http\Request;
 use App\Http\Response;
+use App\Log\Logger;
 use App\Renderer;
 use App\Store\InstanceRepository;
 use App\Widget\WidgetRegistry;
@@ -18,6 +19,7 @@ final readonly class WidgetController
         private InstanceRepository $repo,
         private WidgetRegistry     $registry,
         private Renderer           $renderer,
+        private Logger             $logger,
     ) {
     }
 
@@ -28,6 +30,7 @@ final readonly class WidgetController
         try {
             return Response::json($this->renderer->payload($inst));
         } catch (\Throwable $e) {
+            $this->logger->error('widget.render', ['type' => $inst->type, 'message' => $e->getMessage()]);
             return Response::json(['error' => 'render failed'], 500);
         }
     }
@@ -39,6 +42,7 @@ final readonly class WidgetController
         try {
             return Response::json(['data' => $this->renderer->data($inst)]);
         } catch (\Throwable $e) {
+            $this->logger->error('widget.data', ['type' => $inst->type, 'message' => $e->getMessage()]);
             return Response::json(['error' => 'data failed'], 500);
         }
     }

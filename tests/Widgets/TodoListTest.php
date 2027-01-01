@@ -73,6 +73,15 @@ final class TodoListTest extends TestCase
         self::assertSame($before, $this->call('GET', 'list'));
     }
 
+    public function test_cleanup_removes_the_tasks(): void
+    {
+        $this->call('POST', 'add', ['text' => 'Buy milk']);
+
+        (new TodoList())->cleanup('1', $this->dataDir);
+
+        self::assertSame([], $this->call('GET', 'list')['items']);
+    }
+
     public function test_post_can_change_tasks(): void
     {
         $id = $this->call('POST', 'add', ['text' => 'Buy milk'])['items'][0]['id'];

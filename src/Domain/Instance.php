@@ -29,11 +29,6 @@ final readonly class Instance implements \JsonSerializable
         return new self($this->id, $this->type, $this->title, $this->enabled, $this->layout, $config);
     }
 
-    public function withLayout(Layout $layout): self
-    {
-        return new self($this->id, $this->type, $this->title, $this->enabled, $layout, $this->config);
-    }
-
     public function jsonSerialize(): array
     {
         return [

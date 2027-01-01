@@ -11,19 +11,9 @@ final readonly class WidgetConfig implements \JsonSerializable
     {
     }
 
-    public static function empty(): self
-    {
-        return new self([]);
-    }
-
     public static function fromArray(array $values): self
     {
         return new self($values);
-    }
-
-    public function get(string $key, mixed $default = null): mixed
-    {
-        return $this->values[$key] ?? $default;
     }
 
     public function merge(array $patch): self
