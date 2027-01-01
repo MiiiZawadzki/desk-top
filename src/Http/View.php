@@ -78,6 +78,13 @@ final class View
 
         $out .= '<div class="grid">';
 
+        // Always in the page; the CSS hides it while the board has widgets.
+        $out .= '<div class="empty">'
+            . '<h2>Your board is empty</h2>'
+            . '<p>Add a clock, the weather, a todo list and more.</p>'
+            . '<button type="button" data-action="add">+ Add widget</button>'
+            . '</div>';
+
         foreach ($instances as $inst) {
             $type = $inst->type;
             $layout = $inst->layout;
