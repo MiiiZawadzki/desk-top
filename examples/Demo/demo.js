@@ -55,6 +55,9 @@
       };
       if (refreshBtn) refreshBtn.addEventListener('click', onRefresh);
 
+      // Optional: the "Refresh data" button in the top bar calls this.
+      root.__refresh = onRefresh;
+
       // Remember how to undo the listener (the timer is cleared in unmount).
       root.__cleanup = () => {
         if (refreshBtn) refreshBtn.removeEventListener('click', onRefresh);
@@ -71,6 +74,7 @@
     unmount(root) {
       if (root.__timer) { clearInterval(root.__timer); root.__timer = null; }
       if (root.__cleanup) { root.__cleanup(); root.__cleanup = null; }
+      root.__refresh = null;
     },
   };
 })();

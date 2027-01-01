@@ -29,6 +29,9 @@
         return new Safe(out);
     }
 
+    // One of the drawings in public/icons.svg.
+    const icon = (name) => html`<svg class="icon"><use href="#icon-${name}"/></svg>`;
+
     function fromHTML(safe) {
         const tpl = document.createElement('template');
         tpl.innerHTML = render(safe).trim();
@@ -87,5 +90,5 @@
         if (m && m.parentNode) m.remove();
     }
 
-    window.__admin = {csrf, grid, esc, html, fromHTML, setHTML, api, toast, openModal, closeModal};
+    window.__admin = {csrf, grid, esc, html, icon, fromHTML, setHTML, api, toast, openModal, closeModal};
 })();

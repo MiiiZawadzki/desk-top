@@ -1,0 +1,11 @@
+services:
+  desk-top:
+    image: ghcr.io/miiizawadzki/desk-top:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - data:/app/data
+    restart: unless-stopped
+
+volumes:
+  data:

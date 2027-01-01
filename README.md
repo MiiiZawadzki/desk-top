@@ -1,122 +1,188 @@
-# desk-top
+# Desk-Top
 
-A pluggable widget dashboard. A single self-hosted page that renders a grid of
-widgets, each independently placed, sized, and configured.
+A small self-hosted dashboard made of widgets. Place them on a grid, resize them
+and set each one up the way you like.
 
-The design is a small **core app** plus **independent plugins**. The core handles
-routing, storage, auth, and layout; it knows nothing about any specific widget.
-Each widget is a self-contained plugin — its own PHP class, assets, and manifest
-in one folder — discovered at boot. Adding one means dropping a folder into
-`widgets/`.
+![A board with a clock, weather, a todo list and a coin flip](docs/board-light.png)
 
-## Requirements
+- **Widgets:** clock, weather, todo list and coin flip
+- **Your own layout:** drag, resize, hide and configure every widget
+- **Accounts:** every user has their own board
+- **Light and dark theme**, on desktop and phone
+- **Simple to run:** plain PHP and SQLite, no framework and no build step
+- **Easy to extend:** a widget is one folder
 
-- PHP **8.3+** with the `pdo_sqlite` extension. Some Linux distributions package
-  it separately: `sudo dnf install php-pdo` on Fedora, `sudo apt install
-  php-sqlite3` on Debian and Ubuntu
-- [Composer](https://getcomposer.org/) — only for the migrate script and the
-  test suite; the app itself has no runtime dependencies
+<details>
+<summary>Dark theme and edit mode</summary>
 
-## Setup
+![Dark theme](docs/board-dark.png)
+![Edit mode](docs/edit-mode.png)
 
-```bash
-composer install                    # install dev tooling (PHPUnit)
-php -S localhost:8000 index.php     # serve the app
-```
+</details>
 
-Then open <http://localhost:8000>. The database schema is created automatically
-on first boot, so no separate setup step is required for local development.
+## Run with Docker
 
-### Creating the first admin user
-
-The app has no admin account until you provide one. Set two environment
-variables on first boot and the account is created automatically:
+Download [`compose.yaml`](compose.yaml) into an empty folder, or clone this repo.
+Then run there:
 
 ```bash
-ADMIN_EMAIL='you@example.com' ADMIN_PASSWORD='choose-a-strong-one' \
-  php -S localhost:8000 index.php
+docker compose up -d
+docker compose exec desk-top php bin/user.php add you@example.com
 ```
 
-Once at least one user exists, these variables are ignored. The password needs
-at least 8 characters.
+The second command asks for a password. Then open <http://localhost:8080> and
+sign in.
 
-### Adding users and changing passwords
+To update:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Your boards and users are in a Docker volume, so updates keep them. To make a
+backup, stop the app and save its data to a file:
+
+```bash
+docker compose stop
+docker compose run --rm -T desk-top tar -cz -C /app data > desk-top-backup.tar.gz
+docker compose start
+```
+
+The image is built for `linux/amd64`. On the internet, put the app behind a proxy
+that adds HTTPS, such as Caddy or Traefik.
+
+## Run without Docker
+
+You need PHP **8.3+** with the `pdo_sqlite` extension. Some Linux distributions
+package it separately: `sudo dnf install php-pdo` on Fedora, `sudo apt install
+php-sqlite3` on Debian and Ubuntu.
+
+```bash
+git clone https://github.com/MiiiZawadzki/desk-top.git
+cd desk-top
+php bin/user.php add you@example.com
+php -S localhost:8000 index.php
+```
+
+Then open <http://localhost:8000>.
+
+## Users
+
+There is no sign-up page. Add users and change passwords from the command line:
 
 ```bash
 php bin/user.php add someone@example.com
 php bin/user.php password someone@example.com
 ```
 
-Both ask for the password. Every user has their own board. Changing a password
-signs the user out everywhere.
+Passwords need at least 8 characters. Changing one signs the user out everywhere.
 
-## Configuration
+## Settings
 
-Everything is configured through environment variables — none are required for a
-default local setup.
+All settings are optional environment variables.
 
-| Variable         | Default                      | Purpose                                             |
-| ---------------- | ---------------------------- | --------------------------------------------------- |
-| `DB_DSN`         | `sqlite:data/dashboard.sqlite` | PDO DSN for the database. Point it elsewhere to use a different SQLite file. |
-| `ADMIN_EMAIL`    | —                            | Email for the initial admin user (see above).       |
-| `ADMIN_PASSWORD` | —                            | Password for the initial admin user.                |
+| Variable         | Default                        | Purpose                            |
+| ---------------- | ------------------------------ | ---------------------------------- |
+| `DB_DSN`         | `sqlite:data/dashboard.sqlite` | Use a different SQLite file        |
+| `ADMIN_EMAIL`    | —                              | Email of the first user            |
+| `ADMIN_PASSWORD` | —                              | Password of the first user         |
 
-## Database & migrations
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` are for automatic installs. They create the
+first user on start and are ignored once any user exists.
 
-Storage is SQLite by default, accessed through a small connection layer
-(`src/Store/Db`) so the SQL dialect is isolated in one place. Schema changes are
-versioned migrations in `src/Store/Migration/Migrations/`, named
-`<UTC-timestamp>_<name>.php` (timestamp as `YYYYMMDDHHMMSS`).
+The weather widget gets its data from [Open-Meteo](https://open-meteo.com/). It
+needs no key, but the server must be able to reach the internet.
 
-Migrations run automatically on web boot (already-applied ones are skipped). For
-production, run them as a one-shot step before the app serves traffic:
+## Write your own widget
+
+A widget is a folder in `widgets/`. The app finds it by itself. The smallest one
+has two files:
+
+`widgets/Hello/manifest.php`
+
+```php
+<?php
+return [
+    'type'   => 'hello',                            // unique id
+    'class'  => \App\Widgets\Hello\Hello::class,
+    'assets' => ['css' => [], 'js' => []],          // files in this folder
+    'size'   => ['w' => 3, 'h' => 2],               // columns x rows
+];
+```
+
+`widgets/Hello/Hello.php`
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace App\Widgets\Hello;
+
+use App\Widget\WidgetInterface;
+
+final class Hello implements WidgetInterface
+{
+    public static function type(): string
+    {
+        return 'hello';                             // same as in manifest.php
+    }
+
+    public static function label(): string
+    {
+        return 'Hello';
+    }
+
+    /** The settings form is made from this. Field types: text, select. */
+    public static function configSchema(): array
+    {
+        return ['name' => ['type' => 'text', 'label' => 'Name', 'default' => 'world']];
+    }
+
+    public function render(array $config): string
+    {
+        $name = htmlspecialchars($config['name'] ?? 'world', ENT_QUOTES);
+
+        return "<p style=\"padding: 20px\">Hello, {$name}!</p>";
+    }
+}
+```
+
+Reload the page and add it from **Edit → + Widget**.
+
+When you need more, implement one of these in `src/Widget/`:
+
+| Interface                | Use it for                                          |
+| ------------------------ | --------------------------------------------------- |
+| `DataWidgetInterface`    | Data from the server, such as the weather           |
+| `ActionWidgetInterface`  | Saving changes, such as adding a task               |
+| `CleanupWidgetInterface` | Deleting the widget's own data when it is removed   |
+
+[`examples/Demo`](examples/Demo) is a bigger example with settings, server data,
+CSS and JavaScript. Copy it to `widgets/Demo` to try it. Each widget lives in its
+own Shadow DOM, so its styles can't affect the rest of the page.
+
+## Development
 
 ```bash
-composer migrate           # or: php bin/migrate.php
+composer install    # PHPUnit, the only dependency
+composer test
 ```
 
-To add a migration, drop a new timestamped file into
-`src/Store/Migration/Migrations/` that returns a `Migration`. Never edit or
-reorder an already-released one.
-
-## Adding a widget
-
-Each widget is a self-contained folder under `widgets/` containing a
-`manifest.php`, a PHP class, and its own CSS/JS. Widgets are discovered
-automatically at boot — no registration step, and no core changes.
-
-The **`widgets/Demo`** widget is the template: copy the folder to
-`widgets/YourName`, then follow the patterns documented in its `manifest.php`.
-The manifest is the only file the host reads to wire a plugin; adjust the four
-values it calls out (`type`, `class`, `assets`, `size`).
+The tests use an in-memory database and need no setup.
 
 ```
-widgets/Demo/
-├── manifest.php   plugin descriptor read by the host (type, class, assets, size)
-├── Demo.php       the widget class (namespace App\Widgets\Demo)
-├── demo.css       styles, loaded into the widget's Shadow DOM
-└── demo.js        behaviour, loaded into the widget's Shadow DOM
+index.php        entry point
+bootstrap.php    connects everything: session, database, router
+bin/             command line tools: users, migrations
+src/             the app
+widgets/         the widgets
+examples/        a widget to copy when you write your own
+public/          styles, scripts and icons
+data/            database and log, not in Git
+tests/           PHPUnit tests
 ```
 
-## Testing
-
-```bash
-composer test              # or: vendor/bin/phpunit
-```
-
-Tests build a fully-migrated in-memory SQLite database
-(`tests/Support/InMemoryDatabase`), so they touch no files and need no setup.
-
-## Layout
-
-```
-index.php        HTTP entry point
-bootstrap.php    wiring: session, DB connection, migrations, router
-autoload.php     PSR-4 autoloader (no Composer required at runtime)
-bin/migrate.php  standalone migration runner
-src/             application code (Http, Store, Auth, Domain, Widget, …)
-widgets/         self-contained widget plugins
-public/          static assets
-data/            SQLite database, logs (gitignored)
-tests/           PHPUnit suite
-```
+Database changes are migrations in `src/Store/Migration/Migrations/`, named
+`<YYYYMMDDHHMMSS>_<name>.php`. New ones run on the next start, or with
+`composer migrate`. Never edit one that is already released.

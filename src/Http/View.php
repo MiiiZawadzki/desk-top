@@ -20,6 +20,7 @@ final class View
         $out .= '<script>(function(){try{var t=localStorage.getItem("theme");'
             . 'if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";'
             . 'if(t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>';
+        $out .= self::favicon($root);
         $out .= '<title>Sign in · Desk-Top</title><style>' . $css . '</style></head><body>';
 
         $out .= '<main class="login">'
@@ -63,20 +64,30 @@ final class View
         $out .= '<script>(function(){try{var t=localStorage.getItem("theme");'
             . 'if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";'
             . 'if(t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();</script>';
+        $out .= self::favicon($root);
         $out .= '<title>Desk-Top</title><style>' . $css . '</style></head><body>';
+
+        $out .= file_get_contents($root . '/public/icons.svg');
 
         $out .= '<div class="topbar">';
         $out .= '<span class="topbar__brand"><span class="topbar__name">Desk-Top</span></span>';
         $out .= '<button type="button" class="topbar__burger" data-action="menu" aria-label="Menu" aria-expanded="false" aria-controls="topbar-actions"><span></span><span></span><span></span></button>';
         $out .= '<div class="topbar__actions" id="topbar-actions">';
-        $out .= '<button type="button" class="topbar__icon" data-action="refresh" title="Refresh data" aria-label="Refresh data"><span class="topbar__ico" aria-hidden="true">⟳</span><span class="topbar__txt">Refresh</span></button>';
-        $out .= '<button type="button" class="topbar__icon" data-action="toggle-theme" title="Toggle theme" aria-label="Toggle theme"><span class="topbar__ico" aria-hidden="true">☀</span><span class="topbar__txt">Theme</span></button>';
-        $out .= '<button type="button" class="topbar__edit" data-action="toggle-edit"><span class="topbar__ico" aria-hidden="true">✎</span><span class="topbar__txt" data-role="edit-label">Edit</span></button>';
-        $out .= '<button type="button" class="topbar__icon" data-action="logout" title="Sign out" aria-label="Sign out"><span class="topbar__ico" aria-hidden="true">⎋</span><span class="topbar__txt">Sign out</span></button>';
+        $out .= '<button type="button" class="topbar__icon" data-action="refresh" title="Refresh data" aria-label="Refresh data"><span class="topbar__ico" aria-hidden="true">' . self::icon('refresh') . '</span><span class="topbar__txt">Refresh</span></button>';
+        $out .= '<button type="button" class="topbar__icon" data-action="toggle-theme" title="Toggle theme" aria-label="Toggle theme"><span class="topbar__ico" aria-hidden="true">' . self::icon('sun') . '</span><span class="topbar__txt">Theme</span></button>';
+        $out .= '<button type="button" class="topbar__edit" data-action="toggle-edit"><span class="topbar__ico" aria-hidden="true">' . self::icon('edit') . '</span><span class="topbar__txt" data-role="edit-label">Edit</span></button>';
+        $out .= '<button type="button" class="topbar__icon" data-action="logout" title="Sign out" aria-label="Sign out"><span class="topbar__ico" aria-hidden="true">' . self::icon('logout') . '</span><span class="topbar__txt">Sign out</span></button>';
         $out .= '</div>';
         $out .= '</div>';
 
         $out .= '<div class="grid">';
+
+        // Always in the page; the CSS hides it while the board has widgets.
+        $out .= '<div class="empty">'
+            . '<h2>Your board is empty</h2>'
+            . '<p>Add a clock, the weather, a todo list and more.</p>'
+            . '<button type="button" data-action="add">+ Add widget</button>'
+            . '</div>';
 
         foreach ($instances as $inst) {
             $type = $inst->type;
@@ -105,5 +116,19 @@ final class View
         $out .= '</body></html>';
 
         return $out;
+    }
+
+    /** One of the drawings in public/icons.svg, which the page includes once. */
+    private static function icon(string $name): string
+    {
+        return '<svg class="icon"><use href="#icon-' . $name . '"/></svg>';
+    }
+
+    /** Inlined like all other assets, because the web server only serves index.php. */
+    private static function favicon(string $root): string
+    {
+        $svg = base64_encode((string)file_get_contents($root . '/public/favicon.svg'));
+
+        return '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,' . $svg . '">';
     }
 }

@@ -141,6 +141,17 @@ body {
 .topbar__icon.is-spinning .topbar__ico { animation: topbar-spin .6s ease; }
 @keyframes topbar-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
+.icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: square;
+}
+.chrome__btn .icon { width: 15px; height: 15px; }
+
 .topbar__ico { display: inline-flex; align-items: center; justify-content: center; }
 .topbar__icon .topbar__txt { display: none; }
 .topbar__edit .topbar__ico { display: none; }
@@ -199,6 +210,21 @@ body.edit-mode .topbar__edit { background: var(--c-pink); color: #0a0a0a; }
   background-clip: content-box;
 }
 
+.empty {
+  grid-column: 1 / -1;
+  grid-row: 1 / span 5;
+  place-self: center;
+  max-width: 420px;
+  padding: 30px 36px;
+  text-align: center;
+  background: var(--panel);
+  border: var(--bd) solid var(--ink);
+  box-shadow: 8px 8px 0 var(--shadow-col);
+}
+.grid:has(.widget) .empty { display: none; }
+.empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; text-transform: uppercase; }
+.empty p { margin: 0 0 20px; line-height: 1.5; color: var(--ink-muted); }
+
 .widget {
   --w: var(--c-yellow);
   position: relative;
@@ -209,7 +235,6 @@ body.edit-mode .topbar__edit { background: var(--c-pink); color: #0a0a0a; }
   overflow: hidden;
   transition: transform .1s ease, box-shadow .1s ease;
 }
-.widget[data-type="demo"]     { --w: var(--c-yellow); }
 .widget[data-type="clock"]    { --w: var(--c-pink); }
 .widget[data-type="todolist"] { --w: var(--c-lime); }
 .widget[data-type="weather"]  { --w: var(--c-cyan); }
@@ -390,7 +415,7 @@ body.edit-mode .widget[data-enabled="0"] { display: block; opacity: .45; }
 .form__row select option { color: #0a0a0a; }
 .form__row input:focus, .form__row select:focus { box-shadow: var(--sh-sm); }
 .form__actions { display: flex; justify-content: flex-end; padding-top: 2px; }
-.form__actions button {
+.form__actions button, .empty button {
   padding: 11px 20px;
   font: inherit;
   font-size: 14px;
@@ -404,7 +429,7 @@ body.edit-mode .widget[data-enabled="0"] { display: block; opacity: .45; }
   box-shadow: var(--sh-sm);
   transition: transform .06s ease, box-shadow .06s ease;
 }
-.form__actions button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow-col); }
+.form__actions button:active, .empty button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow-col); }
 
 .toasts { position: fixed; right: 24px; bottom: 24px; z-index: 200; display: flex; flex-direction: column; gap: 12px; }
 .toast {

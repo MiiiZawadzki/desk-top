@@ -65,16 +65,26 @@ final class SqliteRepositoryTest extends TestCase
         self::assertSame(['tz' => 'UTC'], $found?->config->toArray());
     }
 
-    public function test_add_stacks_new_widgets_below_existing_ones(): void
+    public function test_add_uses_the_first_free_place(): void
     {
         $repo = $this->make();
         $first = $repo->add(self::instance());
-        $repo->saveLayout([$first->id => new Layout(1, 1, 3, 2)]);
+        self::assertEquals(new Layout(1, 1, 3, 2), $first->layout);
+        self::assertEquals(new Layout(4, 1, 3, 2), $repo->add(self::instance())->layout);
 
-        $second = $repo->add(self::instance());
+        // A full-width widget in row 1 leaves no space before row 3.
+        $repo->saveLayout([$first->id => new Layout(1, 1, 12, 2)]);
+        $repo->saveLayout([$repo->all()[1]->id => new Layout(1, 3, 4, 2)]);
+        self::assertEquals(new Layout(5, 3, 3, 2), $repo->add(self::instance())->layout);
+    }
 
-        // Placed at MAX(y + h) of existing rows => 1 + 2 = 3.
-        self::assertSame(3, $repo->find($second->id)?->layout->y);
+    public function test_add_does_not_squeeze_into_a_gap_that_is_too_small(): void
+    {
+        $repo = $this->make();
+        $ids = [$repo->add(self::instance())->id, $repo->add(self::instance())->id];
+        $repo->saveLayout([$ids[0] => new Layout(1, 1, 5, 2), $ids[1] => new Layout(8, 1, 5, 4)]);
+
+        self::assertEquals(new Layout(1, 3, 3, 2), $repo->add(self::instance())->layout);
     }
 
     public function test_update_persists_title_enabled_and_config(): void

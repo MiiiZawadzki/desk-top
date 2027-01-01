@@ -114,7 +114,7 @@ final class Demo implements DataWidgetInterface
         'Grab a corner to resize — your layout saves itself.',
         'Tap the sun in the top bar to switch light and dark.',
         'Add more widgets from the “+ Widget” menu.',
-        'Open a widget’s settings with the gear icon.',
+        'Open a widget’s settings with the sliders icon.',
         'Everything here updates live — no page reloads.',
     ];
 

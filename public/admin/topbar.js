@@ -40,7 +40,7 @@
         const btn = document.querySelector('[data-action="toggle-theme"]');
         if (!btn) return;
         const ico = btn.querySelector('.topbar__ico');
-        if (ico) ico.textContent = isLight() ? '☾' : '☀';
+        if (ico) window.__admin.setHTML(ico, window.__admin.icon(isLight() ? 'moon' : 'sun'));
         btn.title = isLight() ? 'Dark mode' : 'Light mode';
     }
 

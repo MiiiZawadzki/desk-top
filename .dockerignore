@@ -7,6 +7,8 @@ data/*
 deploy
 vendor
 tests
+examples
+docs
 phpunit.xml
 .phpunit.cache
 composer.json
@@ -14,4 +16,5 @@ composer.lock
 *.md
 .gitignore
 Dockerfile
+compose.yaml
 .dockerignore
