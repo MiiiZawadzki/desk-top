@@ -1,7 +1,7 @@
 (function () {
     'use strict';
     const A = window.__admin;
-    const {html, api, toast} = A;
+    const {html, icon, api, toast} = A;
 
     const hostOf = (widget) => widget.querySelector('.widget__host');
 
@@ -18,14 +18,11 @@
 
         A.setHTML(chrome, html`
             <div class="chrome__bar">
-                <button type="button" class="chrome__btn chrome__handle" title="Drag" aria-label="Drag">⠿</button>
-                <button type="button" class="chrome__btn" data-action="config" title="Configure" aria-label="Configure">
-                    ⚙
-                </button>
+                <button type="button" class="chrome__btn chrome__handle" title="Drag" aria-label="Drag">${icon('move')}</button>
+                <button type="button" class="chrome__btn" data-action="config" title="Configure" aria-label="Configure">${icon('settings')}</button>
                 <button type="button" class="chrome__btn" data-action="toggle"></button>
                 <button type="button" class="chrome__btn chrome__btn--danger" data-action="remove" title="Remove"
-                        aria-label="Remove">✕
-                </button>
+                        aria-label="Remove">${icon('remove')}</button>
             </div>`);
         refreshToggleBtn(widget);
 
@@ -41,8 +38,9 @@
         const btn = widget.querySelector('[data-action="toggle"]');
         if (!btn) return;
         const enabled = widget.dataset.enabled !== '0';
-        btn.textContent = enabled ? '●' : '○';
-        btn.title = enabled ? 'Disable' : 'Enable';
+        A.setHTML(btn, icon(enabled ? 'shown' : 'hidden'));
+        btn.title = enabled ? 'Hide' : 'Show';
+        btn.setAttribute('aria-label', btn.title);
     }
 
     async function onConfig(widget) {

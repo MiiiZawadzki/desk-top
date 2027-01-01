@@ -141,6 +141,17 @@ body {
 .topbar__icon.is-spinning .topbar__ico { animation: topbar-spin .6s ease; }
 @keyframes topbar-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
+.icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: square;
+}
+.chrome__btn .icon { width: 15px; height: 15px; }
+
 .topbar__ico { display: inline-flex; align-items: center; justify-content: center; }
 .topbar__icon .topbar__txt { display: none; }
 .topbar__edit .topbar__ico { display: none; }
