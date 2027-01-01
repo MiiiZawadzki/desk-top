@@ -85,13 +85,13 @@ Each widget is a self-contained folder under `widgets/` containing a
 `manifest.php`, a PHP class, and its own CSS/JS. Widgets are discovered
 automatically at boot — no registration step, and no core changes.
 
-The **`widgets/Demo`** widget is the template: copy the folder to
+The **`examples/Demo`** widget is the template: copy the folder to
 `widgets/YourName`, then follow the patterns documented in its `manifest.php`.
 The manifest is the only file the host reads to wire a plugin; adjust the four
 values it calls out (`type`, `class`, `assets`, `size`).
 
 ```
-widgets/Demo/
+examples/Demo/
 ├── manifest.php   plugin descriptor read by the host (type, class, assets, size)
 ├── Demo.php       the widget class (namespace App\Widgets\Demo)
 ├── demo.css       styles, loaded into the widget's Shadow DOM
@@ -116,6 +116,7 @@ autoload.php     PSR-4 autoloader (no Composer required at runtime)
 bin/migrate.php  standalone migration runner
 src/             application code (Http, Store, Auth, Domain, Widget, …)
 widgets/         self-contained widget plugins
+examples/        a widget to copy when you write your own
 public/          static assets
 data/            SQLite database, logs (gitignored)
 tests/           PHPUnit suite

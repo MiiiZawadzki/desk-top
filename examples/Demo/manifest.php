@@ -1,6 +1,6 @@
 <?php
 // MANIFEST — the only thing the host reads to wire a plugin. Copy the whole
-// widgets/Demo folder to widgets/YourName and change these four things:
+// examples/Demo folder to widgets/YourName and change these four things:
 //   - 'type'   : a unique id (must equal Demo::type())
 //   - 'class'  : the FQCN of your widget class (namespace App\Widgets\<Name>)
 //   - 'assets' : your css/js filenames (loaded into the Shadow DOM)

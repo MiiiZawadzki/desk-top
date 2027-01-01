@@ -235,7 +235,6 @@ body.edit-mode .topbar__edit { background: var(--c-pink); color: #0a0a0a; }
   overflow: hidden;
   transition: transform .1s ease, box-shadow .1s ease;
 }
-.widget[data-type="demo"]     { --w: var(--c-yellow); }
 .widget[data-type="clock"]    { --w: var(--c-pink); }
 .widget[data-type="todolist"] { --w: var(--c-lime); }
 .widget[data-type="weather"]  { --w: var(--c-cyan); }
