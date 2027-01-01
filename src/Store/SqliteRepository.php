@@ -43,11 +43,8 @@ final class SqliteRepository implements InstanceRepository
     public function add(Instance $instance): Instance
     {
         $id = $this->db->transaction(function (Connection $db) use ($instance): int {
-            // Place the new widget in the first free grid row below everything else.
-            $bottomStmt = $db->prepare('SELECT COALESCE(MAX(y + h), 0) FROM instances WHERE user_id = ?');
-            $bottomStmt->execute([$this->userId]);
-            $bottom = (int)$bottomStmt->fetchColumn();
-            $y = $bottom > 0 ? $bottom : 1;
+            $taken = array_map(static fn (Instance $i): Layout => $i->layout, $this->all());
+            $place = Layout::firstFree($instance->layout->w, $instance->layout->h, $taken);
 
             $stmt = $db->prepare(
                 'INSERT INTO instances (user_id, type, title, enabled, x, y, w, h, config)
@@ -58,10 +55,10 @@ final class SqliteRepository implements InstanceRepository
                 ':type' => $instance->type,
                 ':title' => $instance->title,
                 ':enabled' => $instance->enabled ? 1 : 0,
-                ':x' => 1,
-                ':y' => $y,
-                ':w' => $instance->layout->w,
-                ':h' => $instance->layout->h,
+                ':x' => $place->x,
+                ':y' => $place->y,
+                ':w' => $place->w,
+                ':h' => $place->h,
                 ':config' => self::encodeConfig($instance->config),
             ]);
 

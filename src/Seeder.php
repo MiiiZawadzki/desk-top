@@ -12,6 +12,8 @@ use App\Widget\WidgetRegistry;
 
 final readonly class Seeder
 {
+    private const array TYPES = ['clock', 'todolist', 'weather'];
+
     public function __construct(
         private InstanceRepository $repo,
         private WidgetRegistry $registry,
@@ -21,30 +23,20 @@ final readonly class Seeder
     /** Adds the starter board. Call it once, when the user is created. */
     public function seed(): void
     {
-        $catalog = $this->registry->catalog();
-        if ($catalog === []) {
-            return;
-        }
-        $type = $catalog[0];
-
-        $config = [];
-        foreach ($type['configSchema'] as $key => $field) {
-            if (isset($field['default'])) {
-                $config[$key] = $field['default'];
+        foreach (self::TYPES as $type) {
+            if (!$this->registry->has($type)) {
+                continue;
             }
-        }
 
-        $size = $type['size'] ?? ['w' => 3, 'h' => 2];
-
-        $this->repo->add(
-            new Instance(
+            $size = $this->registry->meta($type)['size'] ?? ['w' => 3, 'h' => 2];
+            $this->repo->add(new Instance(
                 id: null,
-                type: $type['type'],
-                title: $config['title'] ?? $type['label'],
+                type: $type,
+                title: $this->registry->create($type)::label(),
                 enabled: true,
-                layout: Layout::clamped(1, 1, (int)($size['w'] ?? 3), (int)($size['h'] ?? 2)),
-                config: WidgetConfig::fromArray($config),
-            )
-        );
+                layout: Layout::clamped(1, 1, (int)$size['w'], (int)$size['h']),
+                config: WidgetConfig::fromArray([]),
+            ));
+        }
     }
 }

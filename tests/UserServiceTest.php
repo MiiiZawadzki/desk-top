@@ -36,7 +36,10 @@ final class UserServiceTest extends TestCase
         $user = $this->service->create('a@example.com', 'long-enough');
 
         self::assertSame($user->id, $this->auth->attempt('a@example.com', 'long-enough')?->id);
-        self::assertNotSame([], (new SqliteRepository($this->db, (int)$user->id))->all());
+
+        $board = (new SqliteRepository($this->db, (int)$user->id))->all();
+        self::assertSame(['clock', 'todolist', 'weather'], array_column($board, 'type'));
+        self::assertSame([1, 1, 1], array_map(static fn ($i) => $i->layout->y, $board));
     }
 
     /** @return array<string, array{string, string}> */

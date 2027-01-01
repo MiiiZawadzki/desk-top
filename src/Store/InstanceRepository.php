@@ -14,7 +14,7 @@ interface InstanceRepository
 
     public function find(string $id): ?Instance;
 
-    /** Persist a new instance (assigns an id and a first-free-row placement). */
+    /** Persist a new instance (assigns an id and the first free place on the board). */
     public function add(Instance $instance): Instance;
 
     /** Persist title/enabled/config of an existing instance; null if it isn't the user's. */
